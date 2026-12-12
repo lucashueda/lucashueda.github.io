@@ -1,21 +1,7 @@
 #!/usr/bin/env node
-/**
- * Syncs publications chronologically (most recent first) into _data/publications.yml.
- *
- * Data sources:
- * 1. Semantic Scholar Author API (free, no key required; optional SEMANTIC_SCHOLAR_API_KEY env var).
- *    Provides full abstracts, exact publication dates, venues, DOIs, arXiv IDs, and open-access PDFs.
- * 2. Optional Google Scholar via SerpAPI (if SERPAPI_KEY env var is set).
- *    Merges any additional papers from your Google Scholar profile (site.scholar in _config.yaml).
- *
- * Usage:
- *   node script/sync-publications.mjs
- */
-
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as yaml from 'js-yaml';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -44,12 +30,21 @@ async function fetchJsonWithRetry(url, headers = {}, retries = 4) {
   }
 }
 
+function extractYamlScalar(raw, key) {
+  const match = raw.match(new RegExp(`^\\s*${key}\\s*:\\s*(.+?)\\s*$`, 'm'));
+  if (!match) return '';
+  return match[1].replace(/^['"]|['"]$/g, '').trim();
+}
+
 async function loadSiteConfig() {
   for (const name of ['_config.yaml', '_config.yml']) {
     const full = path.join(ROOT, name);
     try {
       const raw = await fs.readFile(full, 'utf-8');
-      return yaml.load(raw) || {};
+      return {
+        scholar: extractYamlScalar(raw, 'scholar'),
+        semantic_scholar_id: extractYamlScalar(raw, 'semantic_scholar_id'),
+      };
     } catch {
       // try next
     }
@@ -249,6 +244,26 @@ function stripUndefined(obj) {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined && v !== ''));
 }
 
+function serializeYaml(items) {
+  return items
+    .map((item) =>
+      Object.entries(item)
+        .map(([key, val], idx) => {
+          const prefix = idx === 0 ? '- ' : '  ';
+          if (Array.isArray(val)) {
+            const listLines = val.map((el) => `    - ${JSON.stringify(String(el))}`).join('\n');
+            return `${prefix}${key}:\n${listLines}`;
+          }
+          if (typeof val === 'number' || typeof val === 'boolean') {
+            return `${prefix}${key}: ${val}`;
+          }
+          return `${prefix}${key}: ${JSON.stringify(String(val))}`;
+        })
+        .join('\n')
+    )
+    .join('\n');
+}
+
 async function main() {
   const config = await loadSiteConfig();
   const s2Id = process.env.SEMANTIC_SCHOLAR_ID || config.semantic_scholar_id;
@@ -310,7 +325,7 @@ async function main() {
     '',
   ].join('\n');
 
-  const yamlOut = header + yaml.dump(cleanList, { lineWidth: 120, noRefs: true });
+  const yamlOut = `${header}${serializeYaml(cleanList)}\n`;
 
   await fs.mkdir(path.dirname(OUTPUT_FILE), { recursive: true });
   await fs.writeFile(OUTPUT_FILE, yamlOut, 'utf-8');

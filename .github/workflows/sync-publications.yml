@@ -2,7 +2,6 @@ name: Sync Publications
 
 on:
   schedule:
-    # Runs every Monday at 06:00 UTC
     - cron: '0 6 * * 1'
   workflow_dispatch:
 
@@ -21,12 +20,8 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install js-yaml
-        run: npm install --no-save js-yaml
-
       - name: Fetch latest publications
         env:
-          # Optional: add SERPAPI_KEY or SEMANTIC_SCHOLAR_API_KEY in GitHub repo secrets
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
         run: node script/sync-publications.mjs
