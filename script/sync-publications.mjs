@@ -241,7 +241,7 @@ function deduplicatePublications(items) {
 }
 
 function stripUndefined(obj) {
-  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined && v !== ''));
+  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined && v !== null && v !== ''));
 }
 
 function serializeYaml(items) {

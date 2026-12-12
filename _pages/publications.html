@@ -5,12 +5,443 @@ permalink: /publications/
 ---
 {% assign pubs = site.data.publications %}
 {% assign years = "" | split: "" %}
+{% assign has_undated = false %}
 {% for pub in pubs %}
-  {% assign yr = pub.year | append: "" %}
-  {% unless years contains yr %}
-    {% assign years = years | push: yr %}
-  {% endunless %}
+  {% assign yr_raw = pub.year | append: "" | strip %}
+  {% if yr_raw != "" and yr_raw != "null" and yr_raw != "nil" %}
+    {% unless years contains yr_raw %}
+      {% assign years = years | push: yr_raw %}
+    {% endunless %}
+  {% else %}
+    {% assign has_undated = true %}
+  {% endif %}
 {% endfor %}
+
+<style>
+  .publications-page {
+    width: 900px;
+    max-width: 92%;
+    margin: 2.5rem auto 4.5rem;
+    font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #3e3e40;
+  }
+
+  .pub-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(49, 30, 62, 0.1);
+  }
+
+  .pub-header-title {
+    margin: 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: #311e3e;
+    letter-spacing: -0.015em;
+  }
+
+  .pub-header-summary {
+    margin: 0.45rem 0 0;
+    font-size: 0.94rem;
+    color: #7c7487;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pub-profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 400;
+  }
+
+  .pub-profile-links a {
+    color: #311e3e;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(49, 30, 62, 0.25);
+    padding-bottom: 2px;
+    white-space: nowrap;
+    transition: color 160ms ease, border-color 160ms ease;
+  }
+
+  .pub-profile-links a:hover,
+  .pub-profile-links a:focus-visible {
+    color: #5918b7;
+    border-bottom-color: #5918b7;
+    outline: none;
+  }
+
+  .pub-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1.25rem;
+    margin: 1.5rem 0 2.5rem;
+  }
+
+  .pub-search-wrap {
+    position: relative;
+    flex: 1 1 250px;
+    max-width: 360px;
+  }
+
+  .pub-search-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 2.25rem 0 0.95rem;
+    font-family: 'PT Sans', sans-serif;
+    font-size: 0.92rem;
+    color: #311e3e;
+    background-color: #faf9fb;
+    border: 1px solid rgba(49, 30, 62, 0.14);
+    border-radius: 8px;
+    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .pub-search-input::placeholder {
+    color: #8d8699;
+  }
+
+  .pub-search-input:focus {
+    outline: none;
+    background-color: #ffffff;
+    border-color: #5918b7;
+    box-shadow: 0 0 0 3px rgba(89, 24, 183, 0.08);
+  }
+
+  .pub-search-clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: #8d8699;
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+
+  .pub-search-clear:hover,
+  .pub-search-clear:focus-visible {
+    color: #311e3e;
+    background-color: rgba(49, 30, 62, 0.06);
+    outline: none;
+  }
+
+  .pub-search-clear.is-visible {
+    display: inline-flex;
+  }
+
+  .pub-year-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background-color: #f6f5f8;
+    border: 1px solid rgba(49, 30, 62, 0.06);
+    border-radius: 9px;
+  }
+
+  .pub-year-btn {
+    border: none;
+    background: transparent;
+    color: #5a5464;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .pub-year-btn:hover {
+    color: #311e3e;
+    background-color: rgba(49, 30, 62, 0.06);
+  }
+
+  .pub-year-btn:focus-visible {
+    outline: 2px solid #5918b7;
+    outline-offset: 1px;
+  }
+
+  .pub-year-btn.is-active {
+    background-color: #311e3e;
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(49, 30, 62, 0.16);
+  }
+
+  .pub-year-group {
+    margin-bottom: 2.75rem;
+  }
+
+  .pub-year-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .pub-year-heading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 1.25rem;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #311e3e;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pub-year-heading::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: rgba(49, 30, 62, 0.1);
+  }
+
+  .pub-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .pub-item {
+    background-color: #ffffff;
+    border: 1px solid rgba(49, 30, 62, 0.09);
+    border-radius: 10px;
+    padding: 1.4rem 1.65rem 1.25rem;
+    box-shadow: 0 1px 2px rgba(49, 30, 62, 0.03);
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 180ms ease;
+  }
+
+  .pub-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(89, 24, 183, 0.22);
+    box-shadow: 0 10px 26px rgba(49, 30, 62, 0.07);
+  }
+
+  .pub-title {
+    margin: 0 0 0.5rem;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.22rem;
+    font-weight: 700;
+    line-height: 1.38;
+    color: #261830;
+  }
+
+  .pub-title a {
+    color: #261830;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  .pub-title a:hover,
+  .pub-title a:focus-visible {
+    color: #5918b7;
+    text-decoration: none;
+    outline: none;
+  }
+
+  .pub-authors {
+    margin: 0 0 0.45rem;
+    font-size: 0.93rem;
+    line-height: 1.5;
+    color: #5f5b66;
+  }
+
+  .pub-authors strong {
+    color: #311e3e;
+    font-weight: 700;
+  }
+
+  .pub-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.85rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+    color: #857e91;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pub-venue {
+    color: #4f4859;
+    font-family: 'PT Sans', sans-serif;
+    font-style: italic;
+    font-size: 0.9rem;
+  }
+
+  .pub-sep {
+    opacity: 0.5;
+    user-select: none;
+  }
+
+  .pub-abstract {
+    margin: 0 0 1rem;
+    max-width: 72ch;
+    font-size: 0.93rem;
+    line-height: 1.65;
+    color: #525057;
+  }
+
+  .pub-abstract-full {
+    display: none;
+  }
+
+  .pub-item.is-expanded .pub-abstract-short {
+    display: none;
+  }
+
+  .pub-item.is-expanded .pub-abstract-full {
+    display: inline;
+  }
+
+  .pub-abstract-toggle {
+    display: inline;
+    margin-left: 0.4rem;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: 'PT Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #5918b7;
+    cursor: pointer;
+  }
+
+  .pub-abstract-toggle:hover,
+  .pub-abstract-toggle:focus-visible {
+    color: #311e3e;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    outline: none;
+  }
+
+  .pub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(49, 30, 62, 0.06);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+  }
+
+  .pub-action-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: #5918b7;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 160ms ease;
+  }
+
+  .pub-action-primary:hover,
+  .pub-action-primary:focus-visible {
+    color: #311e3e;
+    text-decoration: none;
+    outline: none;
+  }
+
+  .pub-action-secondary {
+    color: #7c7487;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 160ms ease;
+  }
+
+  .pub-action-secondary:hover,
+  .pub-action-secondary:focus-visible {
+    color: #311e3e;
+    text-decoration: none;
+    outline: none;
+  }
+
+  .pub-empty {
+    display: none;
+    padding: 3rem 1rem;
+    text-align: center;
+    color: #857e91;
+  }
+
+  .pub-empty.is-visible {
+    display: block;
+  }
+
+  .pub-empty p {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+  }
+
+  .pub-reset-btn {
+    padding: 8px 18px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.8rem;
+    color: #ffffff;
+    background-color: #311e3e;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 160ms ease;
+  }
+
+  .pub-reset-btn:hover,
+  .pub-reset-btn:focus-visible {
+    background-color: #5918b7;
+    outline: none;
+  }
+
+  @media only screen and (max-width: 768px) {
+    .publications-page {
+      margin-top: 1.75rem;
+    }
+
+    .pub-item {
+      padding: 1.2rem 1.2rem 1.05rem;
+    }
+
+    .pub-search-wrap {
+      max-width: 100%;
+    }
+
+    .pub-year-filters {
+      width: 100%;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+    }
+  }
+</style>
 
 <div class="publications-page">
   <header class="pub-header">
@@ -46,7 +477,7 @@ permalink: /publications/
         type="search"
         id="pub-search"
         class="pub-search-input"
-        placeholder="Filter by title, author, or venue..."
+        placeholder="Search by title, author, or venue..."
         aria-label="Filter publications"
       >
       <button type="button" id="pub-search-clear" class="pub-search-clear" aria-label="Clear search">&times;</button>
@@ -57,6 +488,9 @@ permalink: /publications/
       {% for yr in years %}
       <button type="button" class="pub-year-btn" data-year="{{ yr }}" aria-pressed="false">{{ yr }}</button>
       {% endfor %}
+      {% if has_undated %}
+      <button type="button" class="pub-year-btn" data-year="other" aria-pressed="false">Other</button>
+      {% endif %}
     </div>
   </div>
 
@@ -66,9 +500,9 @@ permalink: /publications/
       <h2 class="pub-year-heading">{{ yr }}</h2>
       <ol class="pub-list">
         {% for pub in pubs %}
-          {% assign pub_yr = pub.year | append: "" %}
+          {% assign pub_yr = pub.year | append: "" | strip %}
           {% if pub_yr == yr %}
-          {% assign search_blob = pub.title | append: " " | append: pub.venue | append: " " | append: pub.year %}
+          {% assign search_blob = pub.title | append: " " | append: pub.venue | append: " " | append: pub_yr %}
           {% for author in pub.authors %}
             {% assign search_blob = search_blob | append: " " | append: author %}
           {% endfor %}
@@ -133,6 +567,75 @@ permalink: /publications/
       </ol>
     </section>
     {% endfor %}
+
+    {% if has_undated %}
+    <section class="pub-year-group" data-year="other">
+      <h2 class="pub-year-heading">Other</h2>
+      <ol class="pub-list">
+        {% for pub in pubs %}
+          {% assign pub_yr = pub.year | append: "" | strip %}
+          {% if pub_yr == "" or pub_yr == "null" or pub_yr == "nil" %}
+          {% assign search_blob = pub.title | append: " " | append: pub.venue %}
+          {% for author in pub.authors %}
+            {% assign search_blob = search_blob | append: " " | append: author %}
+          {% endfor %}
+          <li class="pub-item" data-search="{{ search_blob | downcase | escape }}">
+            <h3 class="pub-title">
+              {% if pub.url %}
+              <a href="{{ pub.url }}" target="_blank" rel="noopener noreferrer">{{ pub.title }}</a>
+              {% else %}
+              {{ pub.title }}
+              {% endif %}
+            </h3>
+
+            {% if pub.authors and pub.authors.size > 0 %}
+            <p class="pub-authors">
+              {% for author in pub.authors %}{% if author contains "Ueda" %}<strong>{{ author }}</strong>{% else %}{{ author }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}
+            </p>
+            {% endif %}
+
+            <div class="pub-meta">
+              {% if pub.venue %}
+              <span class="pub-venue">{{ pub.venue }}</span>
+              {% endif %}
+              {% if pub.citations and pub.citations > 0 %}
+              <span class="pub-sep" aria-hidden="true">&middot;</span>
+              <span>{{ pub.citations }} {% if pub.citations == 1 %}citation{% else %}citations{% endif %}</span>
+              {% endif %}
+            </div>
+
+            {% if pub.short_abstract %}
+            <p class="pub-abstract">
+              <span class="pub-abstract-short">{{ pub.short_abstract }}</span>
+              {% if pub.has_more_abstract %}
+              <span class="pub-abstract-full">{{ pub.abstract }}</span>
+              <button type="button" class="pub-abstract-toggle" aria-expanded="false">Read full abstract</button>
+              {% endif %}
+            </p>
+            {% endif %}
+
+            <div class="pub-actions">
+              {% if pub.url %}
+              <a class="pub-action-primary" href="{{ pub.url }}" target="_blank" rel="noopener noreferrer">
+                Read publication <span aria-hidden="true">&#8599;</span>
+              </a>
+              {% endif %}
+              {% if pub.pdf_url %}
+              <a class="pub-action-secondary" href="{{ pub.pdf_url }}" target="_blank" rel="noopener noreferrer">PDF</a>
+              {% endif %}
+              {% if pub.arxiv_url and pub.arxiv_url != pub.url %}
+              <a class="pub-action-secondary" href="{{ pub.arxiv_url }}" target="_blank" rel="noopener noreferrer">arXiv</a>
+              {% endif %}
+              {% if pub.doi_url and pub.doi_url != pub.url %}
+              <a class="pub-action-secondary" href="{{ pub.doi_url }}" target="_blank" rel="noopener noreferrer">DOI</a>
+              {% endif %}
+            </div>
+          </li>
+          {% endif %}
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
   </div>
 
   <div id="pub-empty" class="pub-empty">
@@ -140,8 +643,108 @@ permalink: /publications/
     <button type="button" id="pub-reset-btn" class="pub-reset-btn">Reset filters</button>
   </div>
   {% else %}
-  <p class="pub-header-summary">No publications synced yet. Run <code>node script/sync-publications.mjs</code> to fetch publications.</p>
+  <p class="pub-header-summary">No publications synced yet. Run the Sync Publications workflow to populate this page.</p>
   {% endif %}
 </div>
 
-<script src="{{ "/assets/js/publications.js" | prepend: site.baseurl }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var searchInput = document.getElementById("pub-search");
+  var clearBtn = document.getElementById("pub-search-clear");
+  var yearButtons = Array.prototype.slice.call(document.querySelectorAll(".pub-year-btn"));
+  var yearGroups = Array.prototype.slice.call(document.querySelectorAll(".pub-year-group"));
+  var pubItems = Array.prototype.slice.call(document.querySelectorAll(".pub-item"));
+  var emptyState = document.getElementById("pub-empty");
+  var resetBtn = document.getElementById("pub-reset-btn");
+  var countEl = document.getElementById("pub-visible-count");
+
+  if (!pubItems.length) return;
+
+  var activeYear = "all";
+  var query = "";
+
+  function applyFilters() {
+    var visibleCount = 0;
+    var q = query.trim().toLowerCase();
+
+    yearGroups.forEach(function (group) {
+      var groupYear = group.getAttribute("data-year");
+      var groupVisible = 0;
+      var items = Array.prototype.slice.call(group.querySelectorAll(".pub-item"));
+
+      items.forEach(function (item) {
+        var yearMatch = activeYear === "all" || groupYear === activeYear;
+        var haystack = item.getAttribute("data-search") || "";
+        var queryMatch = !q || haystack.indexOf(q) !== -1;
+        var show = yearMatch && queryMatch;
+        item.style.display = show ? "" : "none";
+        if (show) {
+          groupVisible += 1;
+          visibleCount += 1;
+        }
+      });
+
+      group.style.display = groupVisible > 0 ? "" : "none";
+    });
+
+    if (countEl) countEl.textContent = visibleCount;
+    if (emptyState) emptyState.classList.toggle("is-visible", visibleCount === 0);
+    if (clearBtn) clearBtn.classList.toggle("is-visible", query.length > 0);
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", function (event) {
+      query = event.target.value || "";
+      applyFilters();
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      query = "";
+      if (searchInput) {
+        searchInput.value = "";
+        searchInput.focus();
+      }
+      applyFilters();
+    });
+  }
+
+  yearButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeYear = btn.getAttribute("data-year") || "all";
+      yearButtons.forEach(function (b) {
+        var isActive = b === btn;
+        b.classList.toggle("is-active", isActive);
+        b.setAttribute("aria-pressed", isActive ? "true" : "false");
+      });
+      applyFilters();
+    });
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      activeYear = "all";
+      query = "";
+      if (searchInput) searchInput.value = "";
+      yearButtons.forEach(function (b) {
+        var isAll = b.getAttribute("data-year") === "all";
+        b.classList.toggle("is-active", isAll);
+        b.setAttribute("aria-pressed", isAll ? "true" : "false");
+      });
+      applyFilters();
+    });
+  }
+
+  var toggles = Array.prototype.slice.call(document.querySelectorAll(".pub-abstract-toggle"));
+  toggles.forEach(function (toggle) {
+    toggle.addEventListener("click", function () {
+      var item = toggle.closest(".pub-item");
+      if (!item) return;
+      var expanded = item.classList.toggle("is-expanded");
+      toggle.textContent = expanded ? "Show less" : "Read full abstract";
+      toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+    });
+  });
+});
+</script>
