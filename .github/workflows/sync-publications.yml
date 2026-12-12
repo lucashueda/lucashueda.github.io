@@ -1,4 +1,32 @@
-- name: Commit updated publications
+name: Sync Publications
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch latest publications
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
+        run: node script/sync-publications.mjs
+
+      - name: Commit updated publications
         run: |
           if [ -z "$(git status --porcelain _data/publications.yml)" ]; then
             echo "No publication changes detected."
