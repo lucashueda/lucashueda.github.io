@@ -186,7 +186,7 @@ Here is a comprehensive compilation of speech datasets available for Portuguese 
     { name: "FalaBrasil-lapsbm",   task: "ASR",       hours: 0.90,     sr: 22050 },
     { name: "FalaBrasil-mf",       task: "ASR",       hours: 0.25,     sr: 16000 },
     // SSL & LID
-    { name: "VoxPopuli",           task: "SSL & LID", hours: 24000.00, sr: 16000, estimated: true },
+    { name: "VoxPopuli",           task: "SSL & LID", hours: 22461.45, sr: 16000, estimated: true },
     { name: "VoxLingua107",        task: "SSL & LID", hours: 64.00,    sr: 16000 },
     { name: "MMSv2 uLab",          task: "SSL & LID", hours: 2.23,     sr: 16000 },
     // TTS
@@ -824,7 +824,7 @@ Multilingual speech dataset across 107 languages extracted from YouTube via Wiki
 ---
 
 ### VoxPopuli — Portuguese (2021)
-**Multi-speaker · ~24,000 h (pt-PT, unlabeled) / 400k h total · 16 kHz · European Parliament · SSL**
+**Multi-speaker · 22,461.45 h (pt-PT, unlabeled) · 16 kHz · European Parliament · SSL**
 
 Large-scale multilingual speech corpus sourced from 2009–2020 European Parliament sessions across 23 languages. For Portuguese, only unlabeled European Portuguese (pt-PT) parliamentary recordings are provided, making it geared toward self-supervised pre-training in a formal political domain.
 
